@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<title>圣诞秘密礼物</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  html { background: #8ea2ff; }
+  body {
+    color: #4a3068;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    background:
+      radial-gradient(900px 480px at 8% -8%, #ffe4f3 0%, transparent 52%),
+      radial-gradient(720px 420px at 110% 0%, #ddd4ff 0%, transparent 48%),
+      radial-gradient(860px 520px at 50% 118%, #1f6b52 0%, transparent 52%),
+      linear-gradient(180deg, #8ea2ff 0%, #c9b6ff 24%, #ffd0e6 50%, #d7f0e4 76%, #2c6b54 100%);
+    background-attachment: fixed;
+  }
+  button, input, textarea, select { font-family: inherit; color: inherit; }
+  button, input, textarea, select { font-size: 16px; }
+  input, textarea, select, button { -webkit-appearance: none; appearance: none; }
+  h1 {
+    display: inline-block;
+    margin: 2px 78px 8px 0;
+    padding: 6px 12px;
+    font-size: 28px;
+    line-height: 1.2;
+    color: #3a275c;
+    background: rgba(255,255,255,.55);
+    border: 3px solid #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 0 rgba(255,255,255,.3);
+  }
+  h2 { margin: 0 0 8px; font-size: 20px; color: #4a3068; }
+  p { margin: 0 0 10px; }
+  .lead { color: #5c4574; }
+  .hint { color: #6a5680; font-size: 14px; }
+  .app {
+    position: relative;
+    z-index: 2;
+    width: min(480px, 100%);
+    margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+  }
+  .lights { display: block; width: 100%; height: auto; }
+  .bulb { transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s ease-in-out infinite; }
+  .bulb:nth-child(2n) { animation-delay: .35s; }
+  .bulb:nth-child(3n) { animation-delay: .8s; }
+  @keyframes twinkle { 50% { opacity: .35; } }
+  .snow { position: fixed; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+  .snow, .snow * { pointer-events: none !important; }
+  #snowBack { z-index: 0; }
+  #snowFront { z-index: 1; }
+  .flake {
+    position: absolute;
+    top: -28px;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes fall {
+    0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift), 114vh, 0) rotate(360deg); }
+  }
+  .hill {
+    position: fixed;
+    left: -10%;
+    right: -10%;
+    bottom: -48px;
+    height: 130px;
+    background: rgba(255,255,255,.4);
+    border-radius: 50% 50% 0 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #musicBtn {
+    position: fixed;
+    z-index: 8;
+    top: calc(10px + env(safe-area-inset-top));
+    right: max(12px, calc(50vw - 228px));
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border-radius: 20px;
+    border: 4px solid #fff;
+    background: linear-gradient(#ffe7f4, #ffc2dd);
+    color: #7a3058;
+    font-weight: 800;
+    box-shadow: 0 6px 0 rgba(255,255,255,.4), 0 8px 16px rgba(90,40,80,.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  #musicBtn.is-on .crank {
+    transform-box: view-box;
+    transform-origin: 28px 16px;
+    animation: crank 1.1s linear infinite;
+  }
+  @keyframes crank { to { transform: rotate(360deg); } }
+  #mascot { text-align: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
+  #mascot:focus-visible { outline: 3px solid #fff; border-radius: 28px; }
+  .bob { position: relative; width: 180px; height: 206px; margin: 0 auto; animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .mascot-svg { width: 180px; height: 206px; display: block; }
+  .ring { position: absolute; left: -10px; top: -8px; width: 200px; height: 220px; opacity: 0; pointer-events: none; }
+  #mascot.pressing .ring { opacity: 1; }
+  .ring circle {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 289;
+    stroke-dashoffset: 289;
+  }
+  #mascot.pressing .ring circle { animation: holdring .7s linear forwards; }
+  @keyframes holdring { to { stroke-dashoffset: 0; } }
+  .hint-press { margin: 0 0 6px; color: #5a3d78; font-weight: 800; font-size: 14px; }
+  .hold { display: none; }
+  #mascot.pressing .idle { display: none; }
+  #mascot.pressing .hold { display: inline; }
+  .decos { display: flex; justify-content: space-between; align-items: flex-end; gap: 2px; margin: 4px 0 12px; }
+  .decos svg { width: 18%; height: auto; overflow: visible; }
+  .card {
+    background: rgba(255,255,255,.82);
+    border: 3px solid rgba(255,255,255,.94);
+    border-radius: 28px;
+    box-shadow: 0 12px 28px rgba(70,40,100,.12), inset 0 1px 0 rgba(255,255,255,.85);
+    padding: 16px 14px 18px;
+    margin: 0 0 14px;
+  }
+  label { display: block; margin: 12px 0 6px; font-weight: 800; }
+  input, textarea, select {
+    width: 100%;
+    border: 3px solid #fff;
+    background: rgba(255,255,255,.78);
+    border-radius: 16px;
+    padding: 12px 14px;
+    outline: none;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(120,100,220,.35); }
+  .name-row, .person { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .name-row input { width: auto; flex: 1; min-width: 0; }
+  .person-name { flex: 1; min-width: 0; font-weight: 800; font-size: 18px; word-break: break-all; }
+  .rule-add { display: flex; align-items: center; gap: 6px; }
+  .rule-add select { width: auto; flex: 1; min-width: 0; padding-right: 8px; }
+  .ban-word { flex: 0 0 auto; font-weight: 800; color: #8a3058; }
+  .select-wrap { position: relative; flex: 1; min-width: 0; }
+  .select-wrap select { padding-right: 28px; }
+  .select-wrap:after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    margin-top: -3px;
+    border: 6px solid transparent;
+    border-top-color: #7a6490;
+    pointer-events: none;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 4px 6px 4px 14px;
+    background: rgba(255,255,255,.58);
+    border: 3px solid #fff;
+    border-radius: 999px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    border: 4px solid #fff;
+    background: linear-gradient(#ffe7f3, #ffb7d4);
+    color: #7a3058;
+    font-weight: 800;
+    box-shadow: 0 6px 0 rgba(255,255,255,.38), 0 8px 16px rgba(120,50,80,.12);
+    touch-action: manipulation;
+  }
+  .btn.block { width: 100%; margin-top: 12px; }
+  .btn.mint { background: linear-gradient(#e7fff6, #b7ead4); color: #1d684c; }
+  .btn.ghost { background: rgba(255,255,255,.45); color: #5c4570; }
+  .btn.copy { min-height: 52px; min-width: 112px; padding: 10px 12px; border-radius: 16px; flex: 0 0 auto; }
+  .btn.del { width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 16px; background: linear-gradient(#fff, #ffe4ef); }
+  .btn:active { filter: brightness(.96); }
+  .btn[disabled] { opacity: .5; }
+  .msg {
+    white-space: pre-wrap;
+    background: rgba(255,255,255,.66);
+    border: 3px solid #fff;
+    border-radius: 16px;
+    padding: 12px;
+    margin: 10px 0 0;
+    color: #8a3050;
+    font-weight: 700;
+  }
+  .msg:empty { display: none; }
+  .step { min-height: 3.2em; margin: 0; font-size: 18px; font-weight: 800; }
+  #cardRow { position: relative; }
+  .back {
+    position: absolute;
+    left: 0;
+    top: 48px;
+    border-radius: 14px;
+    border: 4px solid #fff;
+    background: linear-gradient(160deg, #ffe4f2, #d5defc 55%, #c6f0de);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.65), 0 8px 0 rgba(255,255,255,.28);
+  }
+  .back svg { position: relative; z-index: 1; width: 46%; display: block; margin: 32% auto 0; }
+  .back:after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    bottom: 7px;
+    width: 22%;
+    margin-left: -11%;
+    border-radius: 6px;
+    background: rgba(255,255,255,.88);
+  }
+  .back.hot { box-shadow: inset 0 0 0 3px #fff, 0 12px 16px rgba(120,70,150,.18); }
+  body.is-shuffling #editorCard { display: none !important; }
+  details.fold {
+    margin-top: 14px;
+    padding: 8px 10px 10px;
+    border: 3px dashed rgba(255,255,255,.95);
+    border-radius: 18px;
+    background: rgba(255,255,255,.22);
+  }
+  details.fold summary {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  details.fold summary::-webkit-details-marker { display: none; }
+  #sealedStage { touch-action: none; }
+  .gift-btn {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .gift-svg { width: min(100%, 280px); height: auto; display: block; margin: 0 auto; }
+  #lid { transition: transform .55s ease; transform-origin: 110px 100px; transform-box: view-box; }
+  .gift-btn.is-open #lid { transform: translateY(-28px) rotate(-10deg); }
+  .gift-caption { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; color: #7a3058; }
+  .big-name {
+    margin: 8px 0;
+    padding: 16px 12px;
+    border-radius: 22px;
+    border: 4px solid #fff;
+    background: linear-gradient(#fff, #ffe8f3);
+    color: #7a3058;
+    font-size: 36px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.25;
+    word-break: break-all;
+  }
+  .eyebrow, .meta { text-align: center; font-weight: 800; }
+  .warn { text-align: center; color: #a33b55; font-weight: 800; }
+  .toast {
+    position: fixed;
+    z-index: 9;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
+    border-radius: 999px;
+    border: 3px solid #fff;
+    background: rgba(74, 48, 104, .92);
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .manual {
+    position: fixed;
+    z-index: 12;
+    left: 0; right: 0; top: 0; bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(58, 39, 92, .35);
+  }
+  .manual .card { width: min(480px, 100%); margin: 0; }
+  #manualText { min-height: 140px; font-size: 14px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flake" viewBox="-12 -12 24 24">
+      <g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round">
+        <path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5" transform="rotate(60)"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5" transform="rotate(120)"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5" transform="rotate(180)"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5" transform="rotate(240)"/>
+        <path d="M0-7 1.7-5M0-7-1.7-5" transform="rotate(300)"/>
+      </g>
+    </symbol>
+    <symbol id="tree" viewBox="0 0 80 100">
+      <polygon points="40,6 48,18 32,18" fill="#ffd76a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="40,20 66,48 14,48" fill="#3e9d6a" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="40,36 72,68 8,68" fill="#2f8a5b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="40,52 78,88 2,88" fill="#257a4e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="33" y="86" width="14" height="12" rx="3" fill="#c48a4a" stroke="#fff" stroke-width="4"/>
+      <circle cx="28" cy="58" r="4.5" fill="#ff6b8a" stroke="#fff" stroke-width="2"/>
+      <circle cx="50" cy="74" r="4.5" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
+      <circle cx="40" cy="46" r="4" fill="#8ec5ff" stroke="#fff" stroke-width="2"/>
+    </symbol>
+    <symbol id="sock" viewBox="0 0 80 100">
+      <path d="M24 16 h30 v30 c10 8 22 16 22 30 0 14-14 18-28 12-8-4-12-2-18 4-12 8-28 2-28-14 0-12 10-20 18-26 V16z" fill="#ef4b55" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M22 14 h34 v16 h-34z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M30 38 h10" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="holly" viewBox="0 0 80 100">
+      <path d="M16 62c-6-30 22-42 30-16-12 2-18 10-18 18 8-8 18-8 26-2-16 12-24 16-38 0z" fill="#2f8a5b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M64 62c6-30-22-42-30-16 12 2 18 10 18 18-8-8-18-8-26-2 16 12 24 16 38 0z" fill="#257a4e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="30" cy="66" r="7" fill="#ef4b55" stroke="#fff" stroke-width="3"/>
+      <circle cx="44" cy="76" r="7" fill="#ef4b55" stroke="#fff" stroke-width="3"/>
+      <circle cx="56" cy="64" r="7" fill="#ef4b55" stroke="#fff" stroke-width="3"/>
+    </symbol>
+    <symbol id="ginger" viewBox="0 0 80 100">
+      <path d="M22 58 H10" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <path d="M22 58 H12" stroke="#c4844a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M58 58 H70" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <path d="M58 58 H68" stroke="#c4844a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M32 78 L24 96" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <path d="M32 78 L24 94" stroke="#c4844a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M48 78 L56 96" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <path d="M48 78 L56 94" stroke="#c4844a" stroke-width="6" stroke-linecap="round"/>
+      <rect x="24" y="46" width="32" height="36" rx="14" fill="#c4844a" stroke="#fff" stroke-width="5"/>
+      <circle cx="40" cy="28" r="16" fill="#c4844a" stroke="#fff" stroke-width="5"/>
+      <path d="M28 20 h8 M44 20 h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="34" cy="28" r="2.2" fill="#4a2c22"/>
+      <circle cx="46" cy="28" r="2.2" fill="#4a2c22"/>
+      <path d="M34 34 q6 5 12 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="40" cy="58" r="2.4" fill="#fff"/>
+      <circle cx="40" cy="68" r="2.4" fill="#fff"/>
+    </symbol>
+    <symbol id="cane" viewBox="0 0 80 100">
+      <path d="M30 28c0-12 22-16 26-2 2 8-2 12-8 12h-4c-6 0-8 4-8 8v40" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+      <path d="M30 28c0-12 22-16 26-2 2 8-2 12-8 12h-4c-6 0-8 4-8 8v40" fill="none" stroke="#ef4b55" stroke-width="10" stroke-linecap="round"/>
+      <path d="M30 28c0-12 22-16 26-2 2 8-2 12-8 12h-4c-6 0-8 4-8 8v40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="7 11"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="snowBack" class="snow" aria-hidden="true"></div>
+<div class="hill" aria-hidden="true"></div>
+
+<button type="button" id="musicBtn" class="is-on" aria-pressed="true" aria-label="八音盒，开着，点按关闭">
+  <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+    <rect x="6" y="16" width="22" height="16" rx="3" fill="#ffe1f0" stroke="#fff" stroke-width="2"/>
+    <path d="M8 16 V12 H26 V16" fill="#ffb3d0" stroke="#fff" stroke-width="2"/>
+    <g class="crank">
+      <path d="M28 16 V8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="28" cy="7" r="2.3" fill="#fff"/>
+    </g>
+    <circle cx="13" cy="24" r="1.5" fill="#ef6d92"/>
+    <circle cx="19" cy="24" r="1.5" fill="#ef6d92"/>
+  </svg>
+  <span id="musicLabel">开</span>
+</button>
+
+<div class="app">
+  <svg class="lights" viewBox="0 0 360 48" aria-hidden="true">
+    <path d="M2 12 C 40 36, 78 2, 118 18 S 190 40, 230 16 310 6, 358 18" fill="none" stroke="#245c40" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#fff" stroke-width="2">
+      <circle class="bulb" cx="28" cy="22" r="6.5" fill="#ff5d7a"/>
+      <circle class="bulb" cx="70" cy="14" r="6.5" fill="#ffd76a"/>
+      <circle class="bulb" cx="112" cy="20" r="6.5" fill="#7dcea0"/>
+      <circle class="bulb" cx="156" cy="30" r="6.5" fill="#8eb6ff"/>
+      <circle class="bulb" cx="198" cy="18" r="6.5" fill="#ff8fb3"/>
+      <circle class="bulb" cx="236" cy="16" r="6.5" fill="#ffd76a"/>
+      <circle class="bulb" cx="276" cy="12" r="6.5" fill="#ff5d7a"/>
+      <circle class="bulb" cx="316" cy="14" r="6.5" fill="#7dcea0"/>
+      <circle class="bulb" cx="348" cy="20" r="6.5" fill="#d7c8ff"/>
+    </g>
+  </svg>
+  <h1>圣诞秘密礼物</h1>
+
+  <div id="mascot" tabindex="0" role="button" aria-label="看板娘，长按进入准备">
+    <div class="bob">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg>
+      <svg class="mascot-svg" viewBox="0 0 200 230" aria-hidden="true">
+        <ellipse cx="100" cy="214" rx="46" ry="8" fill="rgba(80,40,90,.16)"/>
+        <path d="M76 156 C 44 158, 36 186, 58 198" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+        <path d="M76 156 C 44 158, 36 186, 58 198" fill="none" stroke="#ff93b5" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="58" cy="198" r="8" fill="#ffe6da" stroke="#fff" stroke-width="3"/>
+        <path d="M126 156 C 160 154, 172 178, 154 190" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+        <path d="M126 156 C 160 154, 172 178, 154 190" fill="none" stroke="#ff93b5" stroke-width="10" stroke-linecap="round"/>
+        <rect x="142" y="176" width="22" height="16" rx="4" fill="#7ed0c0" stroke="#fff" stroke-width="3"/>
+        <path d="M153 176 v16 M142 184 h22" stroke="#ffd76a" stroke-width="2"/>
+        <path d="M68 146 C 64 176, 74 200, 88 202 H 114 C 128 200, 138 176, 134 146 Q 100 162, 68 146 Z" fill="#ff93b5" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+        <circle cx="100" cy="168" r="3.2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
+        <circle cx="100" cy="182" r="3.2" fill="#ffd76a" stroke="#fff" stroke-width="2"/>
+        <path d="M62 118 C 54 70, 74 36, 100 38 C 128 36, 150 72, 142 120 C 132 104, 122 102, 114 112 C 110 86, 90 84, 86 114 C 76 102, 68 104, 62 118 Z" fill="#6a4336" stroke="#fff" stroke-width="5"/>
+        <circle cx="100" cy="104" r="46" fill="#ffe6da" stroke="#fff" stroke-width="6"/>
+        <path d="M64 108 C 72 78, 90 72, 100 86 C 112 72, 132 78, 140 110 C 124 96, 112 102, 100 94 C 86 102, 76 96, 64 108 Z" fill="#6a4336" stroke="#fff" stroke-width="4"/>
+        <path d="M70 96 Q 76 90, 84 96" fill="none" stroke="#3a2a32" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M118 96 Q 126 90, 132 96" fill="none" stroke="#3a2a32" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="84" cy="112" rx="8" ry="10" fill="#3a2a32"/>
+        <ellipse cx="118" cy="112" rx="8" ry="10" fill="#3a2a32"/>
+        <circle cx="87" cy="108" r="3" fill="#fff"/>
+        <circle cx="121" cy="108" r="3" fill="#fff"/>
+        <ellipse cx="68" cy="124" rx="8" ry="5" fill="#ffb0c4" opacity=".85"/>
+        <ellipse cx="132" cy="124" rx="8" ry="5" fill="#ffb0c4" opacity=".85"/>
+        <path d="M92 132 Q 100 138, 108 132" fill="none" stroke="#e07a90" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M72 146 Q 100 166, 130 146 Q 116 158, 100 156 Q 84 158, 72 146 Z" fill="#3e9d6a" stroke="#fff" stroke-width="4"/>
+        <path d="M118 154 C 132 168, 126 184, 112 176" fill="#3e9d6a" stroke="#fff" stroke-width="4"/>
+        <path d="M58 86 C 66 40, 96 22, 132 34 C 156 44, 164 72, 146 90 C 128 74, 112 86, 100 80 C 84 88, 70 78, 58 86 Z" fill="#ef4458" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="100" cy="90" rx="54" ry="14" fill="#fff" stroke="#ffe4ef" stroke-width="3"/>
+        <circle cx="136" cy="36" r="11" fill="#fff" stroke="#ffd0dc" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="hint-press"><span class="idle">长按进入准备</span><span class="hold">继续按住…</span></p>
+  </div>
+
+  <div class="decos" aria-hidden="true">
+    <svg viewBox="0 0 80 100"><use href="#tree"></use></svg>
+    <svg viewBox="0 0 80 100"><use href="#sock"></use></svg>
+    <svg viewBox="0 0 80 100"><use href="#holly"></use></svg>
+    <svg viewBox="0 0 80 100"><use href="#ginger"></use></svg>
+    <svg viewBox="0 0 80 100"><use href="#cane"></use></svg>
+  </div>
+
+  <section id="viewReveal">
+    <div class="card" id="formStage">
+      <p class="lead">写下你的名字，贴上发给你的口令。对上之后，先看到一只扣着的礼盒。</p>
+      <label for="yourName">你的名字</label>
+      <input id="yourName" maxlength="24" autocomplete="name" placeholder="和私聊里那个名字一样">
+      <label for="yourToken">口令</label>
+      <textarea id="yourToken" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="把发给你的整段贴进来"></textarea>
+      <div id="revealMsg" class="msg" aria-live="polite"></div>
+      <button type="button" id="openBtn" class="btn block">查看我的礼盒</button>
+    </div>
+    <div class="card" id="sealedStage" hidden>
+      <p class="lead">对上了。这只礼盒还扣着。</p>
+      <button type="button" id="giftBtn" class="gift-btn" aria-label="拆开礼盒">
+        <svg class="gift-svg" viewBox="0 0 220 200" aria-hidden="true">
+          <ellipse cx="110" cy="186" rx="70" ry="8" fill="rgba(80,40,90,.12)"/>
+          <rect x="36" y="98" width="148" height="78" rx="16" fill="#ef4b55" stroke="#fff" stroke-width="6"/>
+          <rect x="98" y="98" width="24" height="78" fill="#ffd76a" stroke="#fff" stroke-width="4"/>
+          <rect x="36" y="126" width="148" height="20" fill="#ffd76a" stroke="#fff" stroke-width="4"/>
+          <g id="lid">
+            <rect x="26" y="62" width="168" height="38" rx="12" fill="#ff6d8a" stroke="#fff" stroke-width="6"/>
+            <rect x="98" y="62" width="24" height="38" fill="#ffe39a" stroke="#fff" stroke-width="4"/>
+            <ellipse cx="96" cy="58" rx="16" ry="10" fill="#ffd76a" stroke="#fff" stroke-width="3"/>
+            <ellipse cx="124" cy="58" rx="16" ry="10" fill="#ffd76a" stroke="#fff" stroke-width="3"/>
+            <circle cx="110" cy="60" r="7" fill="#fff7d6" stroke="#fff" stroke-width="3"/>
+          </g>
+        </svg>
+        <span class="gift-caption" id="giftCaption">点一下拆开</span>
+      </button>
+      <button type="button" id="notYet" class="btn ghost block">先不拆了</button>
+    </div>
+    <div class="card" id="resultStage" hidden></div>
+  </section>
+
+  <section id="viewSetup" hidden>
+    <div class="card" id="editorCard">
+      <button type="button" id="backBtn" class="btn ghost block">回到揭晓</button>
+      <h2>准备</h2>
+      <p class="lead">你也写进名单里。至少 3 个人，名字不能重复。抽的时候可以开微信视频，大家一起看洗牌。牌背朝下，洗完也只留复制按钮。</p>
+      <p class="hint" id="nameCount"></p>
+      <div id="nameList"></div>
+      <button type="button" id="addName" class="btn ghost block">加一个人</button>
+      <label for="budget">预算</label>
+      <input id="budget" maxlength="40" autocomplete="off" placeholder="比如 80 元以内">
+      <label for="when">交换时间</label>
+      <input id="when" maxlength="40" autocomplete="off" placeholder="比如 12 月 25 日晚上">
+      <label>谁不能送谁，可不填</label>
+      <div class="rule-add">
+        <span class="select-wrap"><select id="ruleA" aria-label="哪一个人"></select></span>
+        <span class="ban-word">不能送</span>
+        <span class="select-wrap"><select id="ruleB" aria-label="不送给哪一个"></select></span>
+      </div>
+      <button type="button" id="addRule" class="btn ghost block">加上这条</button>
+      <div id="ruleList"></div>
+      <div id="setupMsg" class="msg" aria-live="polite"></div>
+      <p id="storageWarn" class="msg" hidden>这个浏览器可能留不住抽签结果，复制之前先别刷新页面。</p>
+      <button type="button" id="drawBtn" class="btn block">开始抽签</button>
+    </div>
+    <div class="card" id="shuffleCard" hidden>
+      <p id="shuffleStatus" class="step" aria-live="polite">牌背朝下。</p>
+      <div id="cardRow"></div>
+    </div>
+    <div class="card" id="tokenPanel" hidden>
+      <p class="lead">洗好了。要是视频还开着，先别点复制。</p>
+      <h2>现在就单独私聊</h2>
+      <p class="hint">点复制，私聊发给旁边这个人。发出去的只有「发给〔姓名〕」和一串口令。</p>
+      <div id="nowList"></div>
+      <details class="fold" id="laterFold">
+        <summary>折叠 · 圣诞礼物送到以后再单独私聊</summary>
+        <p class="hint">等礼物送到以后再发。发出去的只有「圣诞当天发给〔姓名〕」和另一串口令。</p>
+        <div id="laterList"></div>
+      </details>
+    </div>
+  </section>
+  <noscript><div class="card">这个页面要开着浏览器的脚本，才能抽签和拆礼物。</div></noscript>
+</div>
+
+<div id="snowFront" class="snow" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="manual" class="manual" hidden>
+  <div class="card">
+    <p>自动复制没成功。长按下面整段，选复制。</p>
+    <textarea id="manualText" readonly></textarea>
+    <button type="button" id="manualClose" class="btn block">好了</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var STORE = 'xmas-gift-ring-v1';
+  var MAX_NAMES = 10;
+  var SHUFFLE_ROUNDS = 4;
+  var MELODY = [
+    [72, 0, 1], [76, 1, 1], [79, 2, 1], [84, 3, 2],
+    [83, 5, 1], [79, 6, 1], [76, 7, 1], [74, 8, 2],
+    [76, 10, 1], [79, 11, 1], [81, 12, 1], [79, 13, 1],
+    [76, 14, 1], [74, 15, 1], [72, 16, 2],
+    [81, 18, 1], [79, 19, 1], [76, 20, 1], [79, 21, 1],
+    [84, 22, 2], [81, 24, 1], [79, 25, 1],
+    [76, 26, 1], [74, 27, 1], [76, 28, 1], [79, 29, 2],
+    [74, 31, 1], [72, 32, 3]
+  ];
+  var BEAT = 0.36;
+  var LOOP_BEATS = 36;
+
+  var rules = [];
+  var draw = null;
+  var busy = false;
+  var pending = null;
+  var openGen = 0;
+  var audioCtx = null;
+  var playing = false;
+  var musicWanted = true;
+  var playGen = 0;
+  var songOrigin = 0;
+  var noteIndex = 0;
+  var toastTimer = null;
+  var holdTimer = null;
+  var holdOn = false;
+  var holdFired = false;
+  var holdX = 0;
+  var holdY = 0;
+  var giftX = 0;
+  var giftY = 0;
+  var giftMoved = false;
+
+  var viewReveal = document.getElementById('viewReveal');
+  var viewSetup = document.getElementById('viewSetup');
+  var nameList = document.getElementById('nameList');
+  var nameCount = document.getElementById('nameCount');
+  var budgetEl = document.getElementById('budget');
+  var whenEl = document.getElementById('when');
+  var ruleA = document.getElementById('ruleA');
+  var ruleB = document.getElementById('ruleB');
+  var ruleList = document.getElementById('ruleList');
+  var setupMsg = document.getElementById('setupMsg');
+  var drawBtn = document.getElementById('drawBtn');
+  var shuffleCard = document.getElementById('shuffleCard');
+  var shuffleStatus = document.getElementById('shuffleStatus');
+  var cardRow = document.getElementById('cardRow');
+  var tokenPanel = document.getElementById('tokenPanel');
+  var nowList = document.getElementById('nowList');
+  var laterList = document.getElementById('laterList');
+  var laterFold = document.getElementById('laterFold');
+  var formStage = document.getElementById('formStage');
+  var sealedStage = document.getElementById('sealedStage');
+  var resultStage = document.getElementById('resultStage');
+  var revealMsg = document.getElementById('revealMsg');
+  var yourName = document.getElementById('yourName');
+  var yourToken = document.getElementById('yourToken');
+  var giftBtn = document.getElementById('giftBtn');
+  var giftCaption = document.getElementById('giftCaption');
+  var notYet = document.getElementById('notYet');
+  var mascot = document.getElementById('mascot');
+  var musicBtn = document.getElementById('musicBtn');
+  var musicLabel = document.getElementById('musicLabel');
+  var manual = document.getElementById('manual');
+  var manualText = document.getElementById('manualText');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  function normName(s) {
+    return String(s == null ? '' : s).replace(/\u3000/g, ' ').replace(/[\r\n]/g, '').trim().normalize('NFC');
+  }
+  function unique(arr) {
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < arr.length; i++) {
+      if (!seen[arr[i]]) { seen[arr[i]] = true; out.push(arr[i]); }
+    }
+    return out;
+  }
+  function toast(text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function toBytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var utf8 = unescape(encodeURIComponent(str));
+    var out = new Uint8Array(utf8.length);
+    for (var i = 0; i < utf8.length; i++) out[i] = utf8.charCodeAt(i);
+    return out;
+  }
+  function fromBytes(bytes) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return decodeURIComponent(escape(s));
+  }
+  function bytesToB64(bytes) {
+    var s = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function normalizeB64(s) {
+    var t = String(s).replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '');
+    if (!/^[A-Za-z0-9+/]+=*$/.test(t)) throw new Error('b64');
+    var core = t.replace(/=+$/, '');
+    var pad = core.length % 4 === 0 ? '' : new Array(4 - (core.length % 4) + 1).join('=');
+    return core + pad;
+  }
+  function fnv1a(str) {
+    var bytes = toBytes(str);
+    var h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+  function canonOf(d) {
+    if (!d || typeof d !== 'object') return null;
+    if (d.v !== 1) return null;
+    if (d.k === 'G') {
+      if ([d.n, d.t, d.b, d.m].some(function (x) { return typeof x !== 'string'; })) return null;
+      return JSON.stringify({ v: 1, k: 'G', n: d.n, t: d.t, b: d.b, m: d.m });
+    }
+    if (d.k === 'R') {
+      if ([d.n, d.f].some(function (x) { return typeof x !== 'string'; })) return null;
+      return JSON.stringify({ v: 1, k: 'R', n: d.n, f: d.f });
+    }
+    return null;
+  }
+  function packCanon(canonStr) {
+    return bytesToB64(toBytes(JSON.stringify([canonStr, fnv1a(canonStr)])));
+  }
+  function sealG(n, t, b, m) {
+    return packCanon(JSON.stringify({ v: 1, k: 'G', n: n, t: t, b: b, m: m }));
+  }
+  function sealR(n, f) {
+    return packCanon(JSON.stringify({ v: 1, k: 'R', n: n, f: f }));
+  }
+  function openToken(token) {
+    try {
+      var arr = JSON.parse(fromBytes(b64ToBytes(normalizeB64(token))));
+      if (!Array.isArray(arr) || arr.length !== 2) return null;
+      if (typeof arr[0] !== 'string' || typeof arr[1] !== 'string') return null;
+      if (fnv1a(arr[0]) !== arr[1]) return null;
+      var d = JSON.parse(arr[0]);
+      if (canonOf(d) !== arr[0]) return null;
+      return d;
+    } catch (e) {
+      return null;
+    }
+  }
+  function decodeRaw(token) {
+    return fromBytes(b64ToBytes(normalizeB64(token)));
+  }
+  function extractToken(input) {
+    var lines = String(input || '').trim().split(/\r?\n/);
+    var parts = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (/^[A-Za-z0-9+/=]+$/.test(line) && line.length >= 16) parts.push(line);
+    }
+    if (parts.length) return parts.join('');
+    var compact = String(input || '').replace(/\s+/g, '');
+    var m = compact.match(/[A-Za-z0-9+/]{20,}={0,2}/);
+    return m ? m[0] : '';
+  }
+
+  function randInt(maxIncl) {
+    var range = maxIncl + 1;
+    var buf = new Uint32Array(1);
+    var limit = Math.floor(0x100000000 / range) * range;
+    var x;
+    do {
+      crypto.getRandomValues(buf);
+      x = buf[0];
+    } while (x >= limit);
+    return x % range;
+  }
+  function shuffle(names) {
+    var order = names.slice();
+    var swaps = [];
+    for (var round = 1; round <= SHUFFLE_ROUNDS; round++) {
+      for (var i = order.length - 1; i > 0; i--) {
+        var j = randInt(i);
+        swaps.push({ i: i, j: j, round: round });
+        var tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+    }
+    return { order: order, swaps: swaps };
+  }
+  function applySwaps(list, swaps) {
+    var a = list.slice();
+    for (var s = 0; s < swaps.length; s++) {
+      var i = swaps[s].i;
+      var j = swaps[s].j;
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+  function violates(order, ruleList) {
+    if (!ruleList.length) return false;
+    var bad = {};
+    for (var r = 0; r < ruleList.length; r++) bad[ruleList[r].a + '\0' + ruleList[r].b] = true;
+    var n = order.length;
+    for (var i = 0; i < n; i++) {
+      if (bad[order[i] + '\0' + order[(i + 1) % n]]) return true;
+    }
+    return false;
+  }
+  function buildTokens(order, budget, time) {
+    var n = order.length;
+    var tokens = {};
+    for (var i = 0; i < n; i++) {
+      var name = order[i];
+      var to = order[(i + 1) % n];
+      var from = order[(i - 1 + n) % n];
+      tokens[name] = { now: sealG(name, to, budget, time), later: sealR(name, from) };
+    }
+    return tokens;
+  }
+
+  function allowedMap(names, ruleList) {
+    var bad = {};
+    for (var r = 0; r < ruleList.length; r++) bad[ruleList[r].a + '\0' + ruleList[r].b] = true;
+    var map = new Map();
+    for (var i = 0; i < names.length; i++) {
+      var opts = [];
+      for (var j = 0; j < names.length; j++) {
+        if (i !== j && !bad[names[i] + '\0' + names[j]]) opts.push(names[j]);
+      }
+      map.set(names[i], opts);
+    }
+    return map;
+  }
+  function quoteRules(list) {
+    return list.map(function (r) { return r.a + ' 不能送 ' + r.b; }).join('\n');
+  }
+  function tarjan(names, allow) {
+    var n = names.length;
+    var idxOf = new Map();
+    for (var i = 0; i < n; i++) idxOf.set(names[i], i);
+    var adj = [];
+    for (var a = 0; a < n; a++) {
+      var opts = allow.get(names[a]);
+      var row = [];
+      for (var b = 0; b < opts.length; b++) row.push(idxOf.get(opts[b]));
+      adj.push(row);
+    }
+    var index = [];
+    var low = [];
+    var on = [];
+    for (var z = 0; z < n; z++) { index.push(-1); low.push(0); on.push(false); }
+    var stack = [];
+    var comps = [];
+    var time = 0;
+    function strong(v) {
+      index[v] = low[v] = time++;
+      stack.push(v);
+      on[v] = true;
+      for (var k = 0; k < adj[v].length; k++) {
+        var w = adj[v][k];
+        if (index[w] < 0) {
+          strong(w);
+          if (low[w] < low[v]) low[v] = low[w];
+        } else if (on[w] && index[w] < low[v]) low[v] = index[w];
+      }
+      if (low[v] === index[v]) {
+        var comp = [];
+        var w2;
+        do {
+          w2 = stack.pop();
+          on[w2] = false;
+          comp.push(names[w2]);
+        } while (w2 !== v);
+        comps.push(comp);
+      }
+    }
+    for (var v = 0; v < n; v++) if (index[v] < 0) strong(v);
+    return comps;
+  }
+  function existsCycle(names, ruleList) {
+    var n = names.length;
+    if (n < 3) return false;
+    var bad = {};
+    for (var r = 0; r < ruleList.length; r++) bad[ruleList[r].a + '\0' + ruleList[r].b] = true;
+    var mask = [];
+    for (var i = 0; i < n; i++) {
+      var bits = 0;
+      for (var j = 0; j < n; j++) {
+        if (i !== j && !bad[names[i] + '\0' + names[j]]) bits |= (1 << j);
+      }
+      mask.push(bits);
+    }
+    var steps = 0;
+    function bt(curr, visited, depth) {
+      if (++steps > 20000) return 'timeout';
+      if (depth === n) return (mask[curr] & 1) !== 0;
+      var avail = mask[curr] & ~visited;
+      while (avail) {
+        var bit = avail & -avail;
+        avail ^= bit;
+        var next = 0;
+        var x = bit;
+        while (x > 1) { x >>= 1; next++; }
+        var res = bt(next, visited | bit, depth + 1);
+        if (res === true || res === 'timeout') return res;
+      }
+      return false;
+    }
+    return bt(0, 1, 1);
+  }
+  function irreducible(names, ruleList) {
+    var cur = ruleList.slice();
+    if (existsCycle(names, cur) !== false) return cur;
+    var i = 0;
+    while (i < cur.length) {
+      var trial = cur.slice(0, i).concat(cur.slice(i + 1));
+      var ex = existsCycle(names, trial);
+      if (ex === 'timeout') return cur;
+      if (ex === false) cur = trial;
+      else i++;
+    }
+    return cur;
+  }
+  function unlucky(names, ruleList, allow) {
+    var lines = ['试了 2000 次，能同时避开这些限制的环很少，这次没碰上。可以再抽一次，或者放宽最紧的几条。'];
+    var ranked = names.map(function (p) { return { p: p, k: allow.get(p).length }; });
+    ranked.sort(function (a, b) { return a.k - b.k; });
+    var take = Math.min(4, ranked.length);
+    for (var i = 0; i < take; i++) {
+      var rs = [];
+      for (var r = 0; r < ruleList.length; r++) {
+        if (ruleList[r].a === ranked[i].p) rs.push(ruleList[r].a + ' 不能送 ' + ruleList[r].b);
+      }
+      lines.push('「' + ranked[i].p + '」还有 ' + ranked[i].k + ' 个可送的对象' + (rs.length ? '（' + rs.join('；') + '）' : ''));
+    }
+    return lines.join('\n');
+  }
+  function explainFailure(names, ruleList) {
+    var allow = allowedMap(names, ruleList);
+    var lines = [];
+    for (var i = 0; i < names.length; i++) {
+      if (allow.get(names[i]).length === 0) {
+        var rs = ruleList.filter(function (r) { return r.a === names[i]; });
+        lines.push('「' + names[i] + '」没有可送的对象。');
+        if (rs.length) lines.push(quoteRules(rs));
+      }
+    }
+    for (var p = 0; p < names.length; p++) {
+      var givers = [];
+      for (var q = 0; q < names.length; q++) {
+        if (q !== p && allow.get(names[q]).indexOf(names[p]) >= 0) givers.push(names[q]);
+      }
+      if (givers.length === 0) {
+        var rsIn = ruleList.filter(function (r) { return r.b === names[p]; });
+        lines.push('按限制，没有人能把礼物交给「' + names[p] + '」。');
+        if (rsIn.length) lines.push(quoteRules(rsIn));
+      }
+    }
+    if (lines.length) return '这些限制互相冲突，换多少次都排不出一个全体的环。\n' + lines.join('\n');
+
+    var forced = new Map();
+    for (var f = 0; f < names.length; f++) {
+      var opts = allow.get(names[f]);
+      if (opts.length === 1) forced.set(names[f], opts[0]);
+    }
+    var byTarget = new Map();
+    forced.forEach(function (to, from) {
+      if (!byTarget.has(to)) byTarget.set(to, []);
+      byTarget.get(to).push(from);
+    });
+    var forcedConflict = false;
+    byTarget.forEach(function (froms, to) {
+      if (froms.length > 1) {
+        forcedConflict = true;
+        lines.push(froms.map(function (n) { return '「' + n + '」'; }).join('和') + '可送的对象都只剩下「' + to + '」，接不住。');
+        var rsF = ruleList.filter(function (r) { return froms.indexOf(r.a) >= 0; });
+        if (rsF.length) lines.push(quoteRules(rsF));
+      }
+    });
+    var seen = new Set();
+    forced.forEach(function (to, from) {
+      if (seen.has(from)) return;
+      var path = [];
+      var pos = new Map();
+      var cur = from;
+      while (cur && forced.has(cur)) {
+        if (pos.has(cur)) {
+          var cyc = path.slice(pos.get(cur));
+          if (cyc.length < names.length) {
+            forcedConflict = true;
+            lines.push(cyc.map(function (n) { return '「' + n + '」只剩「' + forced.get(n) + '」'; }).join('，') + '。这样围不成全体的一个环。');
+            var rsC = ruleList.filter(function (r) { return cyc.indexOf(r.a) >= 0; });
+            if (rsC.length) lines.push(quoteRules(rsC));
+          }
+          break;
+        }
+        if (seen.has(cur)) break;
+        pos.set(cur, path.length);
+        path.push(cur);
+        seen.add(cur);
+        cur = forced.get(cur);
+      }
+    });
+    if (forcedConflict) return '这些限制互相冲突，换多少次都排不出一个全体的环。\n' + lines.join('\n');
+
+    var comps = tarjan(names, allow);
+    if (comps.length > 1) {
+      lines.push('这些限制把大家拆成了几组，组与组之间连不成同一个环：');
+      for (var c = 0; c < comps.length; c++) lines.push('· ' + comps[c].join('、'));
+      var inset = new Map();
+      for (var ci = 0; ci < comps.length; ci++) {
+        for (var cj = 0; cj < comps[ci].length; cj++) inset.set(comps[ci][cj], ci);
+      }
+      var cross = ruleList.filter(function (r) { return inset.get(r.a) !== inset.get(r.b); });
+      if (cross.length) {
+        lines.push('把组切开的是：');
+        lines.push(quoteRules(cross));
+      }
+      return '这些限制互相冲突，换多少次都排不出一个全体的环。\n' + lines.join('\n');
+    }
+
+    if (names.length <= 9) {
+      var ex = existsCycle(names, ruleList);
+      if (ex === false) {
+        var core = irreducible(names, ruleList);
+        lines.push('下面这几条放在一起，就排不出一个经过所有人的环：');
+        lines.push(quoteRules(core));
+        return '这些限制互相冲突，换多少次都排不出一个全体的环。\n' + lines.join('\n');
+      }
+      if (ex === 'timeout') {
+        return '试了 2000 次没有排成环。限制比较绕，短时间没能判定是哪一条把环卡死。可以先去掉一条再试。\n' + quoteRules(ruleList);
+      }
+    }
+    return unlucky(names, ruleList, allow);
+  }
+
+  function assertRing(order) {
+    var n = order.length;
+    var seen = {};
+    for (var i = 0; i < n; i++) {
+      if (seen[order[i]]) throw new Error('dup');
+      seen[order[i]] = true;
+      var a = order[i];
+      var b = order[(i + 1) % n];
+      if (a === b) throw new Error('self');
+      var bi = order.indexOf(b);
+      if (order[(bi + 1) % n] === a) throw new Error('mutual');
+    }
+  }
+  function selfTest() {
+    var sample = '发给〔小安〕预算100元';
+    if (fromBytes(toBytes(sample)) !== sample) throw new Error('utf8');
+    var order = ['甲', '乙', '丙', '丁'];
+    var tokens = buildTokens(order, '80元', '圣诞夜');
+    var g = openToken(tokens['甲'].now);
+    var r = openToken(tokens['甲'].later);
+    if (!g || g.k !== 'G' || g.n !== '甲' || g.t !== '乙' || g.b !== '80元' || g.m !== '圣诞夜') throw new Error('token-g');
+    if (!r || r.k !== 'R' || r.n !== '甲' || r.f !== '丁') throw new Error('token-r');
+    if ('f' in g || 't' in r || 'b' in r || 'm' in r) throw new Error('extra-field');
+    var gRaw = decodeRaw(tokens['甲'].now);
+    var rRaw = decodeRaw(tokens['甲'].later);
+    if (gRaw.indexOf('丁') >= 0 || gRaw.indexOf('丙') >= 0) throw new Error('leak-g');
+    if (rRaw.indexOf('乙') >= 0 || rRaw.indexOf('丙') >= 0 || rRaw.indexOf('80') >= 0 || rRaw.indexOf('圣诞夜') >= 0) throw new Error('leak-r');
+    var mid = Math.floor(tokens['甲'].now.length / 2);
+    var ch = tokens['甲'].now.charAt(mid) === 'A' ? 'B' : 'A';
+    var bad = tokens['甲'].now.slice(0, mid) + ch + tokens['甲'].now.slice(mid + 1);
+    if (openToken(bad)) throw new Error('tamper');
+    if (existsCycle(['甲', '乙', '丙', '丁'], []) !== true) throw new Error('exists');
+    if (existsCycle(['甲', '乙', '丙'], [{ a: '甲', b: '乙' }, { a: '甲', b: '丙' }]) !== false) throw new Error('exists-no');
+    var msg0 = explainFailure(['甲', '乙', '丙'], [{ a: '甲', b: '乙' }, { a: '甲', b: '丙' }]);
+    if (msg0.indexOf('没有可送的对象') < 0) throw new Error('explain0');
+    if (msg0.indexOf('要送给') >= 0 || msg0.indexOf('送给你') >= 0) throw new Error('explain-leak');
+    var group = ['甲', '乙', '丙', '丁', '戊', '己'];
+    var bans = [];
+    var g1 = ['甲', '乙', '丙'];
+    var g2 = ['丁', '戊', '己'];
+    for (var i = 0; i < g1.length; i++) {
+      for (var j = 0; j < g2.length; j++) {
+        bans.push({ a: g1[i], b: g2[j] });
+        bans.push({ a: g2[j], b: g1[i] });
+      }
+    }
+    var msgG = explainFailure(group, bans);
+    if (msgG.indexOf('拆成了几组') < 0) throw new Error('explain-group');
+    var one = tarjan(['甲', '乙', '丙'], allowedMap(['甲', '乙', '丙'], []));
+    if (one.length !== 1) throw new Error('tarjan');
+    if (window.crypto && crypto.getRandomValues) {
+      var d = shuffle(['甲', '乙', '丙', '丁', '戊']);
+      if (d.swaps.length !== 4 * SHUFFLE_ROUNDS) throw new Error('steps');
+      if (applySwaps(['甲', '乙', '丙', '丁', '戊'], d.swaps).join('\0') !== d.order.join('\0')) throw new Error('swap');
+      assertRing(d.order);
+      var found = null;
+      for (var t = 0; t < 2000; t++) {
+        var trial = shuffle(['甲', '乙', '丙', '丁']);
+        if (!violates(trial.order, [{ a: '甲', b: '乙' }])) { found = trial; break; }
+      }
+      if (!found) throw new Error('find');
+      var at = found.order.indexOf('甲');
+      if (found.order[(at + 1) % 4] === '乙') throw new Error('ban');
+      assertRing(found.order);
+    }
+  }
+
+  function readRawNames() {
+    var inputs = nameList.querySelectorAll('input');
+    var out = [];
+    for (var i = 0; i < inputs.length; i++) out.push(inputs[i].value);
+    return out;
+  }
+  function filledNames() {
+    var raw = readRawNames();
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var n = normName(raw[i]);
+      if (n) out.push(n);
+    }
+    return out;
+  }
+  function collectDraft() {
+    return {
+      names: readRawNames(),
+      budget: budgetEl.value,
+      time: whenEl.value,
+      rules: rules.map(function (r) { return { a: r.a, b: r.b }; })
+    };
+  }
+  function fingerprint(draft) {
+    return JSON.stringify({
+      names: draft.names.map(normName),
+      budget: normName(draft.budget),
+      time: normName(draft.time),
+      rules: draft.rules
+    });
+  }
+  function loadStore() {
+    try {
+      var t = localStorage.getItem(STORE);
+      if (!t) return null;
+      var data = JSON.parse(t);
+      if (!data || typeof data !== 'object') return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+  function persist() {
+    var ok = true;
+    try { localStorage.setItem(STORE, JSON.stringify({ draft: collectDraft(), draw: draw })); }
+    catch (e) { ok = false; }
+    document.getElementById('storageWarn').hidden = ok;
+  }
+  function drawUsable(d, fp) {
+    if (!d || d.fingerprint !== fp || !d.tokens || !d.names) return false;
+    for (var i = 0; i < d.names.length; i++) {
+      var pair = d.tokens[d.names[i]];
+      if (!pair) return false;
+      var g = openToken(pair.now);
+      var r = openToken(pair.later);
+      if (!g || !r || g.k !== 'G' || r.k !== 'R') return false;
+      if (g.n !== d.names[i] || r.n !== d.names[i]) return false;
+      if ('f' in g || 't' in r || 'b' in r || 'm' in r) return false;
+    }
+    return true;
+  }
+
+  function renderNameInputs(names) {
+    clear(nameList);
+    var list = names && names.length ? names.slice() : [];
+    while (list.length < 3) list.push('');
+    for (var i = 0; i < list.length; i++) {
+      var row = el('div', 'name-row');
+      var input = document.createElement('input');
+      input.maxLength = 24;
+      input.placeholder = '写名字';
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', '名字');
+      input.value = list[i] || '';
+      var del = el('button', 'btn del', '删');
+      del.type = 'button';
+      del.setAttribute('data-del', '1');
+      del.setAttribute('aria-label', '删除这个人');
+      row.appendChild(input);
+      row.appendChild(del);
+      nameList.appendChild(row);
+    }
+    syncDelete();
+  }
+  function syncDelete() {
+    var rows = nameList.querySelectorAll('.name-row');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].querySelector('button').disabled = rows.length <= 3;
+    }
+  }
+  function updateCount() {
+    var raw = readRawNames();
+    var n = 0;
+    for (var i = 0; i < raw.length; i++) if (normName(raw[i])) n++;
+    nameCount.textContent = '已填 ' + n + ' 个人';
+  }
+  function refreshSelects() {
+    var names = [];
+    var seen = {};
+    var raw = readRawNames();
+    for (var i = 0; i < raw.length; i++) {
+      var n = normName(raw[i]);
+      if (!n || seen[n]) continue;
+      seen[n] = true;
+      names.push(n);
+    }
+    [ruleA, ruleB].forEach(function (sel) {
+      var cur = sel.value;
+      clear(sel);
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = '选一个人';
+      sel.appendChild(opt0);
+      for (var k = 0; k < names.length; k++) {
+        var o = document.createElement('option');
+        o.value = names[k];
+        o.textContent = names[k];
+        sel.appendChild(o);
+      }
+      sel.value = names.indexOf(cur) >= 0 ? cur : '';
+    });
+  }
+  function renderRulePills() {
+    clear(ruleList);
+    for (var i = 0; i < rules.length; i++) {
+      var pill = el('div', 'pill');
+      pill.appendChild(el('div', null, rules[i].a + ' 不能送 ' + rules[i].b));
+      var del = el('button', 'btn del', '删');
+      del.type = 'button';
+      del.setAttribute('data-rule', String(i));
+      del.setAttribute('aria-label', '删除这条限制');
+      pill.appendChild(del);
+      ruleList.appendChild(pill);
+    }
+  }
+  function syncDrawLabel() {
+    drawBtn.textContent = draw ? '重新抽签' : '开始抽签';
+  }
+  function renderTokens(tokens, names) {
+    clear(nowList);
+    clear(laterList);
+    for (var i = 0; i < names.length; i++) {
+      if (!tokens[names[i]]) continue;
+      nowList.appendChild(personRow(names[i], 'now'));
+      laterList.appendChild(personRow(names[i], 'later'));
+    }
+    laterFold.open = false;
+    tokenPanel.hidden = false;
+  }
+  function personRow(name, kind) {
+    var row = el('div', 'person');
+    row.appendChild(el('div', 'person-name', name));
+    var btn = el('button', 'btn copy', '复制口令');
+    btn.type = 'button';
+    btn.addEventListener('click', function () { copyToken(name, kind, btn); });
+    row.appendChild(btn);
+    return row;
+  }
+  function onEdit() {
+    refreshSelects();
+    updateCount();
+    syncDelete();
+    if (draw && fingerprint(collectDraft()) !== draw.fingerprint) {
+      draw = null;
+      tokenPanel.hidden = true;
+      setupMsg.textContent = '改过之后，刚才的口令就不能再用了。需要的话重新抽一次。';
+      syncDrawLabel();
+    }
+    persist();
+  }
+  function validate() {
+    var raw = readRawNames();
+    if (raw.length < 3) return '至少要 3 个人。';
+    var names = [];
+    for (var i = 0; i < raw.length; i++) {
+      var n = normName(raw[i]);
+      if (!n) return '还有名字空着。';
+      names.push(n);
+    }
+    var seen = {};
+    var dups = [];
+    for (var j = 0; j < names.length; j++) {
+      if (seen[names[j]]) dups.push(names[j]);
+      seen[names[j]] = true;
+    }
+    if (dups.length) return '这些名字重复了：' + unique(dups).join('、') + '。每个人只能出现一次。';
+    if (!normName(budgetEl.value)) return '把预算写上。买礼物的人要从口令里看到。';
+    if (!normName(whenEl.value)) return '把交换时间写上。';
+    for (var r = 0; r < rules.length; r++) {
+      if (!seen[rules[r].a] || !seen[rules[r].b]) return '有一条限制对不上现在的名单，删掉或重选。';
+      if (rules[r].a === rules[r].b) return '不用写自己不能送自己，本来就不会抽到自己。';
+    }
+    if (!window.crypto || !crypto.getRandomValues) return '这个浏览器不能安全抽签。请用系统浏览器打开这个文件。';
+    return '';
+  }
+  function writeNames(names) {
+    var inputs = nameList.querySelectorAll('input');
+    for (var i = 0; i < names.length && i < inputs.length; i++) inputs[i].value = names[i];
+  }
+
+  function metrics(n) {
+    var W = cardRow.clientWidth || 300;
+    var gap = 8;
+    var cw = (W - gap * (n - 1)) / n;
+    if (cw < 34) { gap = 4; cw = (W - gap * (n - 1)) / n; }
+    if (cw > 64) cw = 64;
+    return { cw: cw, stride: cw + gap };
+  }
+  async function animateSwaps(n, swaps) {
+    clear(cardRow);
+    var m = metrics(n);
+    cardRow.style.height = (m.cw * 1.38 + 64) + 'px';
+    var cards = [];
+    for (var i = 0; i < n; i++) {
+      var c = el('div', 'back');
+      c.style.width = m.cw + 'px';
+      c.style.height = (m.cw * 1.38) + 'px';
+      c.innerHTML = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="#7a68c8" stroke-width="1.8" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/><path d="M0-6.2 1.5-4.4M0-6.2-1.5-4.4"/></g></svg>';
+      cardRow.appendChild(c);
+      cards.push(c);
+    }
+    function place() {
+      for (var k = 0; k < cards.length; k++) {
+        var up = cards[k].classList.contains('up');
+        cards[k].style.transform = 'translate3d(' + (k * m.stride) + 'px,' + (up ? -46 : 0) + 'px,0) scale(' + (cards[k].classList.contains('hot') ? 1.06 : 1) + ')';
+        cards[k].style.zIndex = up ? '3' : '1';
+      }
+    }
+    place();
+    await sleep(30);
+    for (var c2 = 0; c2 < cards.length; c2++) {
+      cards[c2].style.transition = 'transform .2s cubic-bezier(.2,.75,.2,1)';
+    }
+    shuffleStatus.textContent = '牌背朝下，连洗 ' + SHUFFLE_ROUNDS + ' 轮。每轮都从最后一张开始，和前面随机的一张交换。';
+    await sleep(420);
+    for (var s = 0; s < swaps.length; s++) {
+      var i = swaps[s].i;
+      var j = swaps[s].j;
+      var moving = i === j ? [cards[i]] : [cards[i], cards[j]];
+      for (var u = 0; u < moving.length; u++) moving[u].classList.add('up', 'hot');
+      place();
+      shuffleStatus.textContent = '第 ' + swaps[s].round + ' 轮 · ' + (s + 1) + ' / ' + swaps.length + (i === j ? '　这张停在原位' : '　两张牌交换');
+      sfx(i === j ? 'hop' : 'swap');
+      await sleep(i === j ? 120 : 150);
+      if (i !== j) {
+        var tmp = cards[i];
+        cards[i] = cards[j];
+        cards[j] = tmp;
+        place();
+        await sleep(210);
+      }
+      for (var d = 0; d < moving.length; d++) moving[d].classList.remove('up', 'hot');
+      place();
+      await sleep(i === j ? 80 : 130);
+    }
+    shuffleStatus.textContent = '洗好了。';
+    sfx('done');
+    await sleep(450);
+    clear(cardRow);
+  }
+
+  async function onDraw() {
+    if (busy) return;
+    var err = validate();
+    if (err) { setupMsg.textContent = err; sfx('no'); return; }
+    if (draw && !window.confirm('重新抽签后，已经发出去的口令都会失效。确定再抽一次？')) return;
+    busy = true;
+    drawBtn.disabled = true;
+    setupMsg.textContent = '';
+    tokenPanel.hidden = true;
+    var names = filledNames();
+    writeNames(names);
+    var budget = normName(budgetEl.value);
+    var time = normName(whenEl.value);
+    var rulesNow = rules.map(function (r) { return { a: r.a, b: r.b }; });
+    try {
+      document.body.classList.add('is-shuffling');
+      shuffleCard.hidden = false;
+      shuffleStatus.textContent = '正在抽签。';
+      clear(cardRow);
+      await sleep(40);
+      var found = null;
+      for (var attempt = 0; attempt < 2000; attempt++) {
+        var trial = shuffle(names);
+        if (!violates(trial.order, rulesNow)) { found = trial; break; }
+      }
+      if (!found) {
+        shuffleCard.hidden = true;
+        document.body.classList.remove('is-shuffling');
+        setupMsg.textContent = '2000 次里没有合法的环，正在看是哪条限制冲突。';
+        await sleep(30);
+        setupMsg.textContent = explainFailure(names, rulesNow);
+        sfx('no');
+        draw = null;
+        syncDrawLabel();
+        persist();
+        return;
+      }
+      if (applySwaps(names, found.swaps).join('\0') !== found.order.join('\0')) throw new Error('mismatch');
+      shuffleCard.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      await animateSwaps(names.length, found.swaps);
+      draw = {
+        fingerprint: fingerprint({ names: names, budget: budget, time: time, rules: rulesNow }),
+        names: names.slice(),
+        tokens: buildTokens(found.order, budget, time)
+      };
+      renderTokens(draw.tokens, draw.names);
+      syncDrawLabel();
+      persist();
+      tokenPanel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {
+      setupMsg.textContent = '抽签中断了，再点一次。';
+      draw = null;
+      tokenPanel.hidden = true;
+      syncDrawLabel();
+      persist();
+    } finally {
+      busy = false;
+      drawBtn.disabled = false;
+      document.body.classList.remove('is-shuffling');
+      shuffleCard.hidden = true;
+      clear(cardRow);
+      syncDrawLabel();
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+  function manualCopy(text) {
+    manual.hidden = false;
+    manualText.value = text;
+    manualText.focus();
+    manualText.select();
+  }
+  function copyToken(name, kind, btn) {
+    if (!draw || !draw.tokens[name]) return;
+    var token = kind === 'now' ? draw.tokens[name].now : draw.tokens[name].later;
+    var text = kind === 'now' ? ('发给〔' + name + '〕\n' + token) : ('圣诞当天发给〔' + name + '〕\n' + token);
+    copyText(text).then(function (ok) {
+      if (!ok) { manualCopy(text); sfx('tap'); return; }
+      btn.textContent = '已复制';
+      sfx('copy');
+      toast(kind === 'now' ? '复制好了，单独发给这个人。' : '复制好了。先收着，礼物送到再发。');
+      setTimeout(function () { btn.textContent = '复制口令'; }, 1600);
+    });
+  }
+
+  function showForm() {
+    sfx('tap');
+    openGen++;
+    pending = null;
+    resultStage.hidden = true;
+    clear(resultStage);
+    sealedStage.hidden = true;
+    giftBtn.classList.remove('is-open');
+    giftBtn.disabled = false;
+    giftCaption.hidden = false;
+    giftCaption.textContent = '点一下拆开';
+    notYet.hidden = false;
+    formStage.hidden = false;
+  }
+  function showSealed(payload) {
+    pending = payload;
+    yourToken.value = '';
+    revealMsg.textContent = '';
+    formStage.hidden = true;
+    resultStage.hidden = true;
+    clear(resultStage);
+    giftBtn.classList.remove('is-open');
+    giftBtn.disabled = false;
+    giftCaption.hidden = false;
+    giftCaption.textContent = '点一下拆开';
+    notYet.hidden = false;
+    sealedStage.hidden = false;
+    sealedStage.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function renderResult(d) {
+    clear(resultStage);
+    var label = el('p', 'eyebrow', d.k === 'G' ? '现在这串口令' : '圣诞这串口令');
+    var h = el('h2', null, d.k === 'G' ? '你要送的人' : '送给你的人');
+    h.style.textAlign = 'center';
+    var name = el('p', 'big-name', d.k === 'G' ? d.t : d.f);
+    resultStage.appendChild(label);
+    resultStage.appendChild(h);
+    resultStage.appendChild(name);
+    if (d.k === 'G') {
+      resultStage.appendChild(el('p', 'meta', '预算　' + d.b));
+      resultStage.appendChild(el('p', 'meta', '时间　' + d.m));
+      resultStage.appendChild(el('p', 'warn', '送到之前，不要说是自己。'));
+    }
+    var again = el('button', 'btn ghost block', '收起来');
+    again.type = 'button';
+    again.addEventListener('click', showForm);
+    resultStage.appendChild(again);
+    sealedStage.hidden = true;
+    resultStage.hidden = false;
+    resultStage.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function onCheck() {
+    revealMsg.textContent = '';
+    var name = normName(yourName.value);
+    var token = extractToken(yourToken.value);
+    if (!name) { revealMsg.textContent = '先写上你的名字。'; sfx('no'); return; }
+    if (!token) { revealMsg.textContent = '把口令贴进来。'; sfx('no'); return; }
+    var opened = openToken(token);
+    if (!opened) { revealMsg.textContent = '这串口令对不上，看看是不是少复制了一截。'; sfx('no'); return; }
+    if (normName(opened.n) !== name) { revealMsg.textContent = '名字和口令不是同一个人。'; sfx('no'); return; }
+    sfx('seal');
+    showSealed(opened);
+  }
+  function openBox() {
+    if (!pending || giftBtn.classList.contains('is-open')) return;
+    var payload = pending;
+    var gen = ++openGen;
+    pending = null;
+    giftBtn.classList.add('is-open');
+    giftBtn.disabled = true;
+    giftCaption.textContent = '拆开中';
+    sfx('open');
+    setTimeout(function () {
+      if (gen !== openGen) return;
+      renderResult(payload);
+    }, 640);
+  }
+
+  function enterSetup() {
+    sfx('hold');
+    viewReveal.hidden = true;
+    viewSetup.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function startHold(x, y) {
+    if (holdOn) return;
+    holdOn = true;
+    holdFired = false;
+    holdX = x;
+    holdY = y;
+    mascot.classList.add('pressing');
+    sfx('press');
+    holdTimer = setTimeout(function () {
+      holdTimer = null;
+      holdFired = true;
+      mascot.classList.remove('pressing');
+      enterSetup();
+    }, 700);
+  }
+  function endHold(toastIfShort) {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      if (toastIfShort && !holdFired) toast('按住不放一会儿，才会进入准备页');
+    }
+    holdOn = false;
+    mascot.classList.remove('pressing');
+  }
+  function cancelHold() {
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+    holdOn = false;
+    mascot.classList.remove('pressing');
+  }
+
+  function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function tone(ctx, freq, when, dur) {
+    var master = ctx.createGain();
+    master.connect(ctx.destination);
+    master.gain.setValueAtTime(0.0001, when);
+    master.gain.exponentialRampToValueAtTime(0.055, when + 0.02);
+    master.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    var partials = [1, 2.01];
+    for (var p = 0; p < partials.length; p++) {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq * partials[p], when);
+      g.gain.value = p === 0 ? 0.85 : 0.15;
+      o.connect(g);
+      g.connect(master);
+      o.start(when);
+      o.stop(when + dur + 0.05);
+    }
+  }
+  function schedule(gen) {
+    if (!playing || gen !== playGen || !audioCtx) return;
+    var horizon = audioCtx.currentTime + 0.45;
+    var guard = 0;
+    while (noteIndex < MELODY.length && songOrigin + MELODY[noteIndex][1] * BEAT < horizon && guard < 8) {
+      var note = MELODY[noteIndex];
+      tone(audioCtx, midiFreq(note[0]), songOrigin + note[1] * BEAT, Math.max(0.12, note[2] * BEAT * 0.92));
+      noteIndex++;
+      guard++;
+      if (noteIndex >= MELODY.length) {
+        songOrigin += LOOP_BEATS * BEAT;
+        noteIndex = 0;
+      }
+    }
+    setTimeout(function () { schedule(gen); }, 140);
+  }
+  function startMusic(ctx) {
+    playing = true;
+    playGen++;
+    var gen = playGen;
+    songOrigin = ctx.currentTime + 0.06;
+    noteIndex = 0;
+    schedule(gen);
+  }
+  function stopMusic() {
+    playing = false;
+    playGen++;
+  }
+  function renderMusic() {
+    musicBtn.classList.toggle('is-on', musicWanted);
+    musicBtn.setAttribute('aria-pressed', musicWanted ? 'true' : 'false');
+    musicLabel.textContent = musicWanted ? '开' : '关';
+    musicBtn.setAttribute('aria-label', musicWanted ? '八音盒，开着，点按关闭' : '八音盒，关着，点按打开');
+  }
+  function readyCtx(fn) {
+    var ctx = getCtx();
+    if (!ctx) return;
+    if (ctx.state === 'running') { fn(ctx); return; }
+    var resumed = ctx.resume();
+    if (resumed && resumed.then) resumed.then(function () { if (ctx.state === 'running') fn(ctx); });
+  }
+  function chime(ctx, freq, when, dur, peak) {
+    var master = ctx.createGain();
+    master.connect(ctx.destination);
+    master.gain.setValueAtTime(0.0001, when);
+    master.gain.exponentialRampToValueAtTime(peak, when + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, when + Math.max(dur, 0.04));
+    var o = ctx.createOscillator();
+    var o2 = ctx.createOscillator();
+    var g2 = ctx.createGain();
+    o.type = 'sine';
+    o2.type = 'triangle';
+    o.frequency.setValueAtTime(freq, when);
+    o2.frequency.setValueAtTime(freq * 2.01, when);
+    g2.gain.value = 0.22;
+    o.connect(master);
+    o2.connect(g2);
+    g2.connect(master);
+    o.start(when);
+    o2.start(when);
+    o.stop(when + dur + 0.03);
+    o2.stop(when + dur + 0.03);
+  }
+  function playSfx(ctx, kind) {
+    var notes;
+    var peak = 0.04;
+    if (kind === 'tap') notes = [[988, 0, 0.06]];
+    else if (kind === 'press') { notes = [[698, 0, 0.05]]; peak = 0.03; }
+    else if (kind === 'hold') notes = [[523, 0, 0.11], [659, 0.09, 0.11], [784, 0.18, 0.18]];
+    else if (kind === 'swap') { notes = [[880, 0, 0.05]]; peak = 0.028; }
+    else if (kind === 'hop') { notes = [[587, 0, 0.045]]; peak = 0.02; }
+    else if (kind === 'done') notes = [[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.14], [1047, 0.3, 0.22]];
+    else if (kind === 'copy') notes = [[784, 0, 0.08], [1047, 0.09, 0.13]];
+    else if (kind === 'seal') notes = [[784, 0, 0.1], [988, 0.08, 0.1], [1175, 0.16, 0.18]];
+    else if (kind === 'open') notes = [[523, 0, 0.1], [659, 0.08, 0.11], [784, 0.16, 0.12], [1047, 0.26, 0.24]];
+    else if (kind === 'no') { notes = [[392, 0, 0.09], [311, 0.1, 0.14]]; peak = 0.035; }
+    else return;
+    var t0 = ctx.currentTime + 0.012;
+    for (var i = 0; i < notes.length; i++) chime(ctx, notes[i][0], t0 + notes[i][1], notes[i][2], peak);
+  }
+  function sfx(kind) {
+    readyCtx(function (ctx) { playSfx(ctx, kind); });
+  }
+  function nudgeAudio() {
+    readyCtx(function (ctx) {
+      if (musicWanted && !playing) startMusic(ctx);
+    });
+  }
+  function getCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    return audioCtx;
+  }
+
+  function makeFlake() {
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '-12 -12 24 24');
+    svg.setAttribute('class', 'flake');
+    svg.setAttribute('aria-hidden', 'true');
+    var g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('fill', 'none');
+    g.setAttribute('stroke', '#fff');
+    g.setAttribute('stroke-width', '1.7');
+    g.setAttribute('stroke-linecap', 'round');
+    var main = document.createElementNS(SVGNS, 'path');
+    main.setAttribute('d', 'M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5');
+    g.appendChild(main);
+    var angles = [0, 60, 120, 180, 240, 300];
+    for (var i = 0; i < angles.length; i++) {
+      var tick = document.createElementNS(SVGNS, 'path');
+      tick.setAttribute('d', 'M0-7.2 1.6-5.1M0-7.2-1.6-5.1');
+      tick.setAttribute('transform', 'rotate(' + angles[i] + ')');
+      g.appendChild(tick);
+    }
+    svg.appendChild(g);
+    return svg;
+  }
+  function initSnow() {
+    var back = document.getElementById('snowBack');
+    var front = document.getElementById('snowFront');
+    for (var i = 0; i < 40; i++) {
+      var node = makeFlake();
+      var frontLayer = i >= 30;
+      node.style.left = (Math.random() * 100) + '%';
+      node.style.width = ((frontLayer ? 12 : 8) + Math.random() * 12) + 'px';
+      node.style.opacity = String(0.35 + Math.random() * 0.55);
+      node.style.animationDuration = (10 + Math.random() * 14) + 's';
+      node.style.animationDelay = (-Math.random() * 20) + 's';
+      node.style.setProperty('--drift', ((Math.random() * 48) - 24) + 'px');
+      (frontLayer ? front : back).appendChild(node);
+    }
+  }
+
+  function bootNames(saved) {
+    var draft = saved && saved.draft ? saved.draft : null;
+    if (draft && Array.isArray(draft.rules)) {
+      rules = [];
+      for (var i = 0; i < draft.rules.length; i++) {
+        var r = draft.rules[i];
+        if (r && typeof r.a === 'string' && typeof r.b === 'string') rules.push({ a: r.a, b: r.b });
+      }
+    }
+    var names = draft && Array.isArray(draft.names) && draft.names.length ? draft.names : new Array(7).join('.').split('.').map(function () { return ''; });
+    if (!draft || !Array.isArray(draft.names) || !draft.names.length) names = ['', '', '', '', '', '', ''];
+    if (names.length > MAX_NAMES) names = names.slice(0, MAX_NAMES);
+    renderNameInputs(names);
+    budgetEl.value = draft && typeof draft.budget === 'string' ? draft.budget : '';
+    whenEl.value = draft && typeof draft.time === 'string' ? draft.time : '';
+    renderRulePills();
+    refreshSelects();
+    updateCount();
+    var fp = fingerprint(collectDraft());
+    if (saved && drawUsable(saved.draw, fp)) {
+      draw = saved.draw;
+      renderTokens(draw.tokens, draw.names);
+    }
+    syncDrawLabel();
+  }
+
+  try { selfTest(); }
+  catch (err) {
+    var banner = el('div', 'msg', '这页有个自检没通过，先不要拿它抽签。' + (err && err.message ? '（' + err.message + '）' : ''));
+    document.querySelector('.app').insertBefore(banner, document.querySelector('.app').firstChild);
+  }
+
+  bootNames(loadStore());
+  initSnow();
+  renderMusic();
+  nudgeAudio();
+  document.addEventListener('pointerdown', nudgeAudio, true);
+  document.addEventListener('keydown', nudgeAudio, true);
+
+  nameList.addEventListener('input', onEdit);
+  nameList.addEventListener('click', function (e) {
+    var node = e.target.nodeType === 1 ? e.target : e.target.parentNode;
+    var btn = node.closest ? node.closest('[data-del]') : null;
+    if (!btn) return;
+    if (nameList.querySelectorAll('.name-row').length <= 3) {
+      toast('至少留 3 个人');
+      sfx('no');
+      return;
+    }
+    sfx('tap');
+    btn.parentNode.remove();
+    onEdit();
+  });
+  document.getElementById('addName').addEventListener('click', function () {
+    if (nameList.querySelectorAll('.name-row').length >= MAX_NAMES) {
+      toast('先留在 10 个人以内，洗牌才看得清。');
+      sfx('no');
+      return;
+    }
+    sfx('tap');
+    var inputs = nameList.querySelectorAll('input');
+    var names = [];
+    for (var i = 0; i < inputs.length; i++) names.push(inputs[i].value);
+    names.push('');
+    renderNameInputs(names);
+    onEdit();
+  });
+  budgetEl.addEventListener('input', onEdit);
+  whenEl.addEventListener('input', onEdit);
+  document.getElementById('addRule').addEventListener('click', function () {
+    var a = normName(ruleA.value);
+    var b = normName(ruleB.value);
+    if (!a || !b) { setupMsg.textContent = '先把两个人都选上。'; sfx('no'); return; }
+    if (a === b) { setupMsg.textContent = '同一个人不用写。本来就不会抽到自己。'; sfx('no'); return; }
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].a === a && rules[i].b === b) { setupMsg.textContent = '这条已经有了。'; sfx('no'); return; }
+    }
+    sfx('tap');
+    rules.push({ a: a, b: b });
+    renderRulePills();
+    setupMsg.textContent = '';
+    onEdit();
+  });
+  ruleList.addEventListener('click', function (e) {
+    var node = e.target.nodeType === 1 ? e.target : e.target.parentNode;
+    var btn = node.closest ? node.closest('[data-rule]') : null;
+    if (!btn) return;
+    sfx('tap');
+    rules.splice(Number(btn.getAttribute('data-rule')), 1);
+    renderRulePills();
+    onEdit();
+  });
+  drawBtn.addEventListener('click', function () { onDraw(); });
+  document.getElementById('backBtn').addEventListener('click', function () {
+    sfx('tap');
+    viewSetup.hidden = true;
+    viewReveal.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  function holdPoint(e) {
+    if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    return { x: e.clientX, y: e.clientY };
+  }
+  mascot.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    var p = holdPoint(e);
+    startHold(p.x, p.y);
+  }, { passive: true });
+  mascot.addEventListener('touchmove', function (e) {
+    if (!holdOn || holdFired || !e.touches || !e.touches[0]) return;
+    var p = holdPoint(e);
+    if (Math.hypot(p.x - holdX, p.y - holdY) > 14) cancelHold();
+  }, { passive: true });
+  mascot.addEventListener('touchend', function () {
+    if (holdOn) endHold(true);
+  }, { passive: true });
+  mascot.addEventListener('touchcancel', function () {
+    if (holdOn) cancelHold();
+  }, { passive: true });
+  mascot.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') return;
+    if (e.button && e.button !== 0) return;
+    startHold(e.clientX, e.clientY);
+  });
+  mascot.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    if (!holdOn || holdFired) return;
+    if (Math.hypot(e.clientX - holdX, e.clientY - holdY) > 14) cancelHold();
+  });
+  mascot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'touch') return;
+    if (holdOn) endHold(true);
+  });
+  window.addEventListener('pointercancel', function (e) {
+    if (e.pointerType === 'touch') return;
+    if (holdOn) cancelHold();
+  });
+  mascot.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.repeat) return;
+    e.preventDefault();
+    startHold(0, 0);
+  });
+  mascot.addEventListener('keyup', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    endHold(true);
+  });
+
+  musicBtn.addEventListener('click', function () {
+    var ctx = getCtx();
+    if (!ctx) { toast('这台手机没能放出声音'); return; }
+    var resumed = ctx.resume();
+    if (resumed && resumed.catch) resumed.catch(function () {});
+    if (musicWanted) {
+      musicWanted = false;
+      stopMusic();
+      renderMusic();
+      sfx('tap');
+      return;
+    }
+    musicWanted = true;
+    renderMusic();
+    readyCtx(function (c) { if (musicWanted && !playing) startMusic(c); });
+  });
+
+  document.getElementById('openBtn').addEventListener('click', onCheck);
+  giftBtn.addEventListener('click', function () {
+    if (giftMoved) { giftMoved = false; return; }
+    openBox();
+  });
+  giftBtn.addEventListener('touchstart', function (e) {
+    var t = e.touches[0];
+    giftX = t.clientX;
+    giftY = t.clientY;
+    giftMoved = false;
+  }, { passive: true });
+  giftBtn.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (Math.hypot(t.clientX - giftX, t.clientY - giftY) > 10) giftMoved = true;
+    e.preventDefault();
+  }, { passive: false });
+  sealedStage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  notYet.addEventListener('click', showForm);
+  document.getElementById('manualClose').addEventListener('click', function () {
+    sfx('tap');
+    manual.hidden = true;
+    manualText.value = '';
+  });
+})();
+</script>
+</body>
+</html>
