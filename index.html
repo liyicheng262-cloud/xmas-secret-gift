@@ -1747,8 +1747,8 @@
         if (r && typeof r.a === 'string' && typeof r.b === 'string') rules.push({ a: r.a, b: r.b });
       }
     }
-    var names = draft && Array.isArray(draft.names) && draft.names.length ? draft.names : new Array(7).join('.').split('.').map(function () { return ''; });
-    if (!draft || !Array.isArray(draft.names) || !draft.names.length) names = ['', '', '', '', '', '', ''];
+    var names = draft && Array.isArray(draft.names) && draft.names.length ? draft.names : ['', '', '', '', ''];
+    if (!draft || !Array.isArray(draft.names) || !draft.names.length) names = ['', '', '', '', ''];
     if (names.length > MAX_NAMES) names = names.slice(0, MAX_NAMES);
     renderNameInputs(names);
     budgetEl.value = draft && typeof draft.budget === 'string' ? draft.budget : '';
